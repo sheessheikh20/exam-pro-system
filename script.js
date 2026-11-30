@@ -7,6 +7,7 @@ const STORAGE_KEY = "exampro_data_v1";
 const THEME_KEY = "exampro_theme";
 
 let examTimerHandle = null;
+let examSort = { key: "id", asc: true };
 let onlineExamState = { active: false, subjectId: 1, currentIdx: 0, answers: {}, secondsLeft: 300, submitted: false };
 
 function getDefaultData() {
@@ -104,6 +105,26 @@ function computeGrade(pct) {
   if (pct >= 55) return "B";
   if (pct >= 40) return "C";
   return "F";
+}
+
+function validateSubjectMarks(maxMarks, passMarks) {
+  const max = Math.max(10, Math.min(200, Math.round(Number(maxMarks) || 100)));
+  const pass = Math.max(1, Math.min(max, Math.round(Number(passMarks) || 40)));
+  return { max_marks: max, pass_marks: pass };
+}
+
+function isDuplicateRollNo(rollNo, excludeId = null) {
+  const target = String(rollNo || "").trim().toUpperCase();
+  return state.students.some(s => s.id !== excludeId && s.roll_no.toUpperCase() === target);
+}
+
+function sortExamsBy(list, key = examSort.key, asc = examSort.asc) {
+  return [...list].sort((a, b) => {
+    const va = a[key] ?? "";
+    const vb = b[key] ?? "";
+    if (typeof va === "number" && typeof vb === "number") return asc ? va - vb : vb - va;
+    return asc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+  });
 }
 
 function isDuplicateSubjectCode(code, excludeId = null) {
@@ -300,11 +321,11 @@ function renderDashboard() {
         </div>`).join("")}
     </div>`;
 
-  // Upcoming Exams
+  // Upcoming Exams (clickable -> Edit Exam)
   document.getElementById("upcomingExamsBody").innerHTML = state.exams.slice(0, 5).map(e => {
     const sub = getSubject(e.subject_id);
     return `
-      <tr>
+      <tr class="clickable-row" onclick="openExamModal(${e.id})">
         <td><div class="cell-primary">${sub ? escapeHtml(sub.name) : "Subject"}</div><div class="cell-sub">${escapeHtml(e.title)}</div></td>
         <td><div class="mono">${escapeHtml(e.date)}</div><div class="cell-sub">${escapeHtml(e.slot)}</div></td>
         <td><span class="code-pill">${escapeHtml(e.hall)}</span></td>
@@ -325,7 +346,7 @@ function renderDashboard() {
     </div>`).join("");
 
   document.getElementById("dashToppersList").innerHTML = results.slice(0, 4).map(r => `
-    <div class="notice-item">
+    <div class="notice-item clickable-row" onclick="openStudentMarksheet(${r.student.id})">
       <div class="notice-item-head">
         <h4>#${r.rank} · ${escapeHtml(r.student.name)} (${escapeHtml(r.student.roll_no)})</h4>
         <span class="code-pill">${r.pct}% (${r.grade})</span>
@@ -343,12 +364,12 @@ function filterResultsByGrade(grade) {
 function renderSchedules() {
   const q = document.getElementById("examSearchInput").value.trim().toLowerCase();
   const st = document.getElementById("examStatusFilter").value;
-  const filtered = state.exams.filter(e => {
+  const filtered = sortExamsBy(state.exams.filter(e => {
     const sub = getSubject(e.subject_id);
     const matchQ = !q || e.title.toLowerCase().includes(q) || e.hall.toLowerCase().includes(q) || (sub && sub.name.toLowerCase().includes(q));
     const matchS = !st || e.status === st;
     return matchQ && matchS;
-  });
+  }), examSort.key, examSort.asc);
 
   document.getElementById("examsTableBody").innerHTML = filtered.map(e => {
     const sub = getSubject(e.subject_id);
@@ -434,6 +455,14 @@ function deleteExam(id) {
 }
 
 // -------------------- 3. Subject Management --------------------
+function getSubjectEmblemSvg(dept) {
+  const d = String(dept || "").toLowerCase();
+  if (d.includes("computer")) return `<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M7 6L3 10L7 14M13 6L17 10L13 14M11 4L9 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if (d.includes("electron")) return `<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="6" y="6" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 2.5V6M12 2.5V6M8 14V17.5M12 14V17.5M2.5 8H6M2.5 12H6M14 8H17.5M14 12H17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  if (d.includes("mechan")) return `<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M10 2.5V5M10 15V17.5M2.5 10H5M15 10H17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+  return `<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3.5 15.5L8 11L11.5 13.5L16.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
 function renderSubjects() {
   const depts = [...new Set(state.subjects.map(s => s.department))];
   const sel = document.getElementById("subjectDeptFilter");
@@ -451,8 +480,13 @@ function renderSubjects() {
         <span class="code-pill">${escapeHtml(s.code)}</span>
         <span class="badge badge-ongoing">${s.credits} Credits</span>
       </div>
-      <h3>${escapeHtml(s.name)}</h3>
-      <span class="cell-sub">${escapeHtml(s.department)}</span>
+      <div class="sub-emblem-row">
+        <div class="sub-emblem">${getSubjectEmblemSvg(s.department)}</div>
+        <div>
+          <h3>${escapeHtml(s.name)}</h3>
+          <span class="cell-sub">${escapeHtml(s.department)}</span>
+        </div>
+      </div>
       <div class="dept-stat-strip">
         <div><strong>${s.max_marks}</strong><span>Max Marks</span></div>
         <div><strong>${s.pass_marks}</strong><span>Pass Marks</span></div>
@@ -495,14 +529,15 @@ function openSubjectModal(id = null) {
     const fd = new FormData(form);
     const code = fd.get("code").trim().toUpperCase();
     if (isDuplicateSubjectCode(code, s?.id ?? null)) return showToast(`Subject code ${code} already exists.`, "error");
+    const marks = validateSubjectMarks(fd.get("max_marks"), fd.get("pass_marks"));
     const payload = {
       id: s ? s.id : nextId(state.subjects),
       code,
       name: fd.get("name").trim(),
       department: fd.get("department").trim(),
       credits: Math.min(6, Math.max(1, parseInt(fd.get("credits"), 10) || 4)),
-      max_marks: parseInt(fd.get("max_marks"), 10) || 100,
-      pass_marks: parseInt(fd.get("pass_marks"), 10) || 40
+      max_marks: marks.max_marks,
+      pass_marks: marks.pass_marks
     };
     if (s) state.subjects = state.subjects.map(x => (x.id === s.id ? payload : x));
     else state.subjects.push(payload);
@@ -591,12 +626,22 @@ function renderOnlineExam() {
     let score = 0;
     qs.forEach((q, idx) => { if (onlineExamState.answers[idx] === q.ans) score++; });
     const pct = Math.round((score / qs.length) * 100);
+    const reviewHtml = qs.map((q, idx) => {
+      const chosen = onlineExamState.answers[idx];
+      const ok = chosen === q.ans;
+      return `
+        <div class="review-item ${ok ? "correct" : "wrong"}">
+          <strong>Q${idx + 1}. ${escapeHtml(q.q)}</strong>
+          <div class="cell-sub" style="margin-top:4px;">Your answer: <strong>${chosen !== undefined ? escapeHtml(q.opts[chosen]) : "Skipped"}</strong> · Correct: <strong>${escapeHtml(q.opts[q.ans])}</strong></div>
+        </div>`;
+    }).join("");
     container.innerHTML = `
       <div class="exam-sim-header">
-        <div><h3>Exam Submitted</h3><p class="card-sub">Instant Auto-Graded Summary</p></div>
+        <div><h3>Exam Submitted</h3><p class="card-sub">Instant Auto-Graded Summary &amp; Answer Key</p></div>
         <span class="badge ${pct >= 40 ? "badge-pass" : "badge-fail"}">${pct >= 40 ? "PASSED" : "FAILED"} · ${pct}%</span>
       </div>
-      <p style="margin-bottom:14px;">You scored <strong class="mono">${score} / ${qs.length}</strong> (${pct}%).</p>
+      <p style="margin-bottom:12px;">You scored <strong class="mono">${score} / ${qs.length}</strong> (${pct}%).</p>
+      <div style="margin-bottom:14px;">${reviewHtml}</div>
       <button type="button" class="btn btn-primary" onclick="resetOnlineExam()"><i class="fas fa-rotate-left"></i> Take Another Exam</button>`;
     return;
   }
@@ -688,7 +733,12 @@ function renderAnswerSheets() {
         <td class="mono"><strong>${a.marks}</strong> / ${sub?.max_marks || 100}</td>
         <td>${escapeHtml(a.evaluator)}</td>
         <td>${statusBadge(a.status)}</td>
-        <td><button class="btn btn-sm btn-outline" onclick="openSheetModal(${a.id})"><i class="fas fa-pen"></i> Evaluate</button></td>
+        <td>
+          <div class="action-btns">
+            <button class="btn btn-sm btn-outline" onclick="openSheetModal(${a.id})"><i class="fas fa-pen"></i> Evaluate</button>
+            <button class="icon-btn btn-danger-icon" onclick="deleteAnswerSheet(${a.id})" title="Delete"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
       </tr>`;
   }).join("");
 }
@@ -735,6 +785,53 @@ function openSheetModal(id = null) {
     closeModal("crudModal");
     renderAnswerSheets();
     showToast("Answer sheet evaluation saved.");
+  };
+  openModal("crudModal");
+}
+
+function deleteAnswerSheet(id) {
+  openConfirmModal("Delete Answer Sheet", "Remove this answer sheet record?", () => {
+    state.answerSheets = state.answerSheets.filter(a => a.id !== id);
+    saveState();
+    renderAnswerSheets();
+    showToast("Answer sheet deleted.");
+  });
+}
+
+function openCandidateModal() {
+  document.getElementById("modalTitle").textContent = "Register Exam Candidate";
+  const form = document.getElementById("modalForm");
+  form.innerHTML = `
+    <div class="form-grid-2">
+      <div class="form-group"><label for="candRoll">Roll Number</label><input id="candRoll" name="roll_no" class="form-input" placeholder="e.g. 2026CS007" required /></div>
+      <div class="form-group"><label for="candName">Full Name</label><input id="candName" name="name" class="form-input" required /></div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group"><label for="candDept">Department</label><input id="candDept" name="department" class="form-input" value="Computer Science" required /></div>
+      <div class="form-group"><label for="candSem">Semester</label><input id="candSem" name="semester" class="form-input" value="5th Sem" required /></div>
+    </div>
+    <div class="form-group"><label for="candSeat">Seat Number</label><input id="candSeat" name="seat_no" class="form-input" placeholder="e.g. A-18" required /></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" onclick="closeModal('crudModal')">Cancel</button>
+      <button type="submit" class="btn btn-primary">Register Candidate</button>
+    </div>`;
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const roll_no = fd.get("roll_no").trim().toUpperCase();
+    if (isDuplicateRollNo(roll_no)) return showToast(`Roll number ${roll_no} already exists.`, "error");
+    state.students.push({
+      id: nextId(state.students),
+      roll_no,
+      name: fd.get("name").trim(),
+      department: fd.get("department").trim(),
+      semester: fd.get("semester").trim(),
+      seat_no: fd.get("seat_no").trim().toUpperCase()
+    });
+    saveState();
+    closeModal("crudModal");
+    renderResults();
+    showToast("Candidate registered.");
   };
   openModal("crudModal");
 }
@@ -1056,6 +1153,16 @@ function bindEvents() {
   document.getElementById("sheetSearchInput").addEventListener("input", renderAnswerSheets);
   document.getElementById("sheetStatusFilter").addEventListener("change", renderAnswerSheets);
 
+  document.querySelectorAll("#schedules th.sortable").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.examSort;
+      if (examSort.key === k) examSort.asc = !examSort.asc;
+      else { examSort.key = k; examSort.asc = true; }
+      renderSchedules();
+    });
+  });
+
+  document.getElementById("addCandidateBtn").addEventListener("click", openCandidateModal);
   document.getElementById("resultSearchInput").addEventListener("input", renderResults);
   document.getElementById("resultGradeFilter").addEventListener("change", renderResults);
   document.getElementById("reprocessResultsBtn").addEventListener("click", () => { renderResults(); showToast("Merit ranks recomputed."); });

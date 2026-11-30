@@ -220,13 +220,13 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Exam &amp; Subject</th>
-                  <th>Date</th>
+                  <th class="sortable" data-exam-sort="id">ID <i class="fas fa-sort"></i></th>
+                  <th class="sortable" data-exam-sort="title">Exam &amp; Subject <i class="fas fa-sort"></i></th>
+                  <th class="sortable" data-exam-sort="date">Date <i class="fas fa-sort"></i></th>
                   <th>Time Slot</th>
-                  <th>Hall</th>
+                  <th class="sortable" data-exam-sort="hall">Hall <i class="fas fa-sort"></i></th>
                   <th>Invigilator</th>
-                  <th>Status</th>
+                  <th class="sortable" data-exam-sort="status">Status <i class="fas fa-sort"></i></th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -325,6 +325,7 @@
               <option value="F">F (Fail)</option>
             </select>
           </div>
+          <button id="addCandidateBtn" class="btn btn-outline"><i class="fas fa-user-plus"></i> Add Candidate</button>
           <button id="reprocessResultsBtn" class="btn btn-primary"><i class="fas fa-calculator"></i> Recompute Merit Ranks</button>
         </div>
 
