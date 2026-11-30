@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamPro — Examination Management System</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23DC2626'/%3E%3Cstop offset='100%25' stop-color='%23991B1B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 2L35 8.5V19C35 28.4 28.6 35.8 20 38C11.4 35.8 5 28.4 5 19V8.5L20 2Z' fill='url(%23g)'/%3E%3Crect x='13' y='11' width='14' height='18' rx='2' fill='%23FFFFFF' fill-opacity='0.95'/%3E%3Cpath d='M16.5 20L19 22.5L24 17' stroke='%23DC2626' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+    <div class="brand">
+      <div class="brand-crest" aria-label="ExamPro Emblem">
+        <svg viewBox="0 0 44 44" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="examCrestGrad" x1="4" y1="2" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#EF4444" />
+              <stop offset="55%" stop-color="#DC2626" />
+              <stop offset="100%" stop-color="#991B1B" />
+            </linearGradient>
+          </defs>
+          <path d="M22 2.5L38 9.2V20.5C38 30.8 31.1 38.8 22 41.5C12.9 38.8 6 30.8 6 20.5V9.2L22 2.5Z" fill="url(#examCrestGrad)" />
+          <path d="M22 4.6L35.8 10.4V20.5C35.8 29.6 29.8 36.7 22 39.2C14.2 36.7 8.2 29.6 8.2 20.5V10.4L22 4.6Z" stroke="#FEE2E2" stroke-opacity="0.4" stroke-width="1" />
+          <rect x="14" y="12.5" width="16" height="19.5" rx="2.5" fill="#FFFFFF" fill-opacity="0.96" />
+          <path d="M17.5 17.5H26.5" stroke="#DC2626" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.45" />
+          <path d="M17.5 23.2L20.5 26.2L26.8 19.8" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">ExamPro</span>
+        <span class="brand-sub">Exam Portal</span>
+      </div>
+      <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close menu">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <nav class="nav-menu">
+      <ul class="nav-links">
+        <li><a href="#dashboard" class="nav-link active" data-section="dashboard"><svg class="nav-svg" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="2.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg><span>Dashboard</span></a></li>
+        <li><a href="#schedules" class="nav-link" data-section="schedules"><svg class="nav-svg" viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 2.5V5.5M13 2.5V5.5M3 8.5H17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Exam Schedule</span><span class="nav-count" id="navExamCount">0</span></a></li>
+        <li><a href="#subjects" class="nav-link" data-section="subjects"><svg class="nav-svg" viewBox="0 0 20 20" fill="none"><path d="M3.5 4.5C5.8 3.7 8.2 4 10 5.3C11.8 4 14.2 3.7 16.5 4.5V15.5C14.2 14.7 11.8 15 10 16.3C8.2 15 5.8 14.7 3.5 15.5V4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 5.3V16.3" stroke="currentColor" stroke-width="1.7"/></svg><span>Subjects</span></a></li>
+        <li><a href="#hallticket" class="nav-link" data-section="hallticket"><svg class="nav-svg" viewBox="0 0 20 20" fill="none"><rect x="3" y="4.5" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M6.5 9H10.5M6.5 12H13.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Hall Tickets</span></a></li>
+        <li><a href="#online-exam" class="nav-link" data-section="online-exam"><svg class="nav-svg" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 7.5L13 10L8.5 12.5V7.5Z" fill="currentColor"/></svg><span>Online Exam</span></a></li>
+        <li><a href="#answersheets" class="nav-link" data-section="answersheets"><svg class="nav-svg" viewBox="0 0 20 20" fill="none"><path d="M5 3.5H12.5L16 7V16.5H5V3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 11.5L9.8 13.2L13.5 9.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Answer Sheets</span></a></li>
+        <li><a href="#results" class="nav-link" data-section="results"><svg class="nav-svg" viewBox="0 0 20 20" fill="none"><path d="M10 2.8L12.1 7.1L16.8 7.8L13.4 11.1L14.2 15.8L10 13.6L5.8 15.8L6.6 11.1L3.2 7.8L7.9 7.1L10 2.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Results &amp; Merit</span></a></li>
+        <li><a href="#marksheet" class="nav-link" data-section="marksheet"><svg class="nav-svg" viewBox="0 0 20 20" fill="none"><rect x="4" y="2.8" width="12" height="14.4" rx="1.8" stroke="currentColor" stroke-width="1.7"/><path d="M7 7H13M7 10H13M7 13H10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Marksheets</span></a></li>
+        <li><a href="#reports" class="nav-link" data-section="reports"><svg class="nav-svg" viewBox="0 0 20 20" fill="none"><path d="M4 16V11M8.5 16V7M13 16V9.5M17.5 16V4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Reports</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="openAuthModalBtn" class="btn btn-outline btn-sm btn-full"><i class="fas fa-user-shield"></i> Account</button>
+      <button id="resetDataBtn" class="btn btn-ghost btn-sm btn-full" title="Reset Demo Data"><i class="fas fa-rotate-left"></i> Reset</button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main-wrapper">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button id="menuToggleBtn" class="icon-btn mobile-only" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+        <h1 id="pageTitle" class="page-title">Dashboard</h1>
+        <label for="examSessionSelect" class="sr-only">Exam Session</label>
+        <select id="examSessionSelect" name="examSession" class="term-chip">
+          <option value="End-Sem Dec 2026">End-Sem Dec 2026</option>
+          <option value="Mid-Sem Oct 2026">Mid-Sem Oct 2026</option>
+          <option value="Supplementary Jan 2027">Supplementary Jan 2027</option>
+        </select>
+      </div>
+
+      <div class="top-bar-right">
+        <div class="global-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="globalSearchInput" name="globalSearch" placeholder="Quick search... (Ctrl+K)" aria-label="Quick search" />
+        </div>
+
+        <button id="darkModeToggle" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <i class="fas fa-moon"></i>
+        </button>
+
+        <div class="user-chip" id="userChipBtn" title="Manage Account">
+          <div class="user-avatar" id="userAvatar">CO</div>
+          <span class="user-name" id="currentUserName">Controller</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 1. DASHBOARD -->
+      <section id="dashboard" class="content-section active">
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-red clickable-card" data-goto="schedules">
+            <div class="kpi-head">
+              <span class="kpi-label">Scheduled Exams</span>
+              <span class="kpi-arrow">View →</span>
+            </div>
+            <div class="kpi-main">
+              <h2 class="kpi-value mono" id="statTotalExams">0</h2>
+              <svg class="kpi-spark" viewBox="0 0 64 24" fill="none"><polyline points="2,18 14,14 26,16 38,8 50,10 62,4" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="kpi-trend positive" id="statUpcomingExams">0 Upcoming</span>
+          </div>
+          <div class="kpi-card kpi-amber clickable-card" data-goto="subjects">
+            <div class="kpi-head">
+              <span class="kpi-label">Active Subjects</span>
+              <span class="kpi-arrow">View →</span>
+            </div>
+            <div class="kpi-main">
+              <h2 class="kpi-value mono" id="statTotalSubjects">0</h2>
+              <svg class="kpi-spark" viewBox="0 0 64 24" fill="none"><rect x="4" y="12" width="8" height="10" rx="2" fill="#D97706" fill-opacity="0.35"/><rect x="18" y="8" width="8" height="14" rx="2" fill="#D97706" fill-opacity="0.55"/><rect x="32" y="10" width="8" height="12" rx="2" fill="#D97706" fill-opacity="0.75"/><rect x="46" y="4" width="8" height="18" rx="2" fill="#D97706"/></svg>
+            </div>
+            <span class="kpi-trend neutral">Across Departments</span>
+          </div>
+          <div class="kpi-card kpi-slate clickable-card" data-goto="answersheets">
+            <div class="kpi-head">
+              <span class="kpi-label">Answer Sheets</span>
+              <span class="kpi-arrow">View →</span>
+            </div>
+            <div class="kpi-main">
+              <h2 class="kpi-value mono" id="statTotalSheets">0</h2>
+              <svg class="kpi-spark" viewBox="0 0 64 24" fill="none"><polyline points="2,16 16,16 28,11 42,12 52,6 62,6" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="kpi-trend neutral" id="statEvaluatedSheets">0 Evaluated</span>
+          </div>
+          <div class="kpi-card kpi-emerald clickable-card" data-goto="results">
+            <div class="kpi-head">
+              <span class="kpi-label">Pass Rate</span>
+              <span class="kpi-arrow">View →</span>
+            </div>
+            <div class="kpi-main">
+              <h2 class="kpi-value mono" id="statPassRate">0%</h2>
+              <svg class="kpi-spark" viewBox="0 0 64 24" fill="none"><polyline points="2,15 14,12 26,13 38,7 50,5 62,4" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="kpi-trend positive">Overall Result</span>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Subject Performance (Avg %)</h3>
+              <button class="btn btn-sm btn-primary" id="quickScheduleBtn"><i class="fas fa-plus"></i> Schedule Exam</button>
+            </div>
+            <div id="subjectChartContainer" class="bar-chart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Result Distribution</h3>
+              <span class="card-sub">Click a grade band to filter</span>
+            </div>
+            <div id="gradeDonutContainer" class="status-donut-layout"></div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Upcoming Examinations</h3>
+              <button class="btn btn-sm btn-outline" data-goto="schedules">All Exams</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Exam &amp; Subject</th>
+                    <th>Date &amp; Slot</th>
+                    <th>Hall</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="upcomingExamsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="tab-pills">
+                <button type="button" class="tab-pill active" data-dash-tab="notices">Exam Bulletins <span id="noticeCountBadge" class="pill-count">3</span></button>
+                <button type="button" class="tab-pill" data-dash-tab="toppers">Toppers</button>
+              </div>
+              <button id="addNoticeBtn" class="btn btn-sm btn-outline"><i class="fas fa-plus"></i> Post</button>
+            </div>
+            <div id="noticeListContainer" class="notice-list"></div>
+            <div id="dashToppersList" class="notice-list hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. EXAM SCHEDULING -->
+      <section id="schedules" class="content-section">
+        <div class="section-toolbar">
+          <div class="toolbar-filters">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="examSearchInput" name="examSearch" placeholder="Search exams or rooms..." />
+            </div>
+            <select id="examStatusFilter" name="examStatusFilter" class="form-select">
+              <option value="">All Statuses</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Ongoing">Ongoing</option>
+              <option value="Completed">Completed</option>
+              <option value="Postponed">Postponed</option>
+            </select>
+          </div>
+          <button id="addExamBtn" class="btn btn-primary"><i class="fas fa-plus"></i> Schedule Exam</button>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Exam &amp; Subject</th>
+                  <th>Date</th>
+                  <th>Time Slot</th>
+                  <th>Hall</th>
+                  <th>Invigilator</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="examsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SUBJECT MANAGEMENT -->
+      <section id="subjects" class="content-section">
+        <div class="section-toolbar">
+          <div class="toolbar-filters">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="subjectSearchInput" name="subjectSearch" placeholder="Search subjects or codes..." />
+            </div>
+            <select id="subjectDeptFilter" name="subjectDeptFilter" class="form-select">
+              <option value="">All Departments</option>
+            </select>
+          </div>
+          <button id="addSubjectBtn" class="btn btn-primary"><i class="fas fa-plus"></i> Add Subject</button>
+        </div>
+        <div id="subjectsGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- 4. HALL TICKET GENERATION -->
+      <section id="hallticket" class="content-section">
+        <div class="section-toolbar">
+          <div class="toolbar-filters">
+            <select id="hallTicketStudentSelect" name="hallTicketStudent" class="form-select"></select>
+          </div>
+          <button id="printHallTicketBtn" class="btn btn-primary"><i class="fas fa-print"></i> Print / Save Hall Ticket</button>
+        </div>
+        <div id="hallTicketPreview" class="card hall-ticket-card"></div>
+      </section>
+
+      <!-- 5. SIMULATED ONLINE EXAM -->
+      <section id="online-exam" class="content-section">
+        <div class="card" id="onlineExamContainer"></div>
+      </section>
+
+      <!-- 6. ANSWER SHEET MANAGEMENT -->
+      <section id="answersheets" class="content-section">
+        <div class="section-toolbar">
+          <div class="toolbar-filters">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="sheetSearchInput" name="sheetSearch" placeholder="Search roll no or student..." />
+            </div>
+            <select id="sheetStatusFilter" name="sheetStatusFilter" class="form-select">
+              <option value="">All Statuses</option>
+              <option value="Evaluated">Evaluated</option>
+              <option value="Pending">Pending</option>
+              <option value="Revaluation">Revaluation</option>
+            </select>
+          </div>
+          <button id="addSheetBtn" class="btn btn-primary"><i class="fas fa-plus"></i> Log Answer Sheet</button>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Sheet ID</th>
+                  <th>Student (Roll No)</th>
+                  <th>Subject</th>
+                  <th>Marks</th>
+                  <th>Evaluator</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sheetsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. RESULT PROCESSING & MERIT LIST -->
+      <section id="results" class="content-section">
+        <div class="section-toolbar">
+          <div class="toolbar-filters">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="resultSearchInput" name="resultSearch" placeholder="Search student or roll no..." />
+            </div>
+            <select id="resultGradeFilter" name="resultGradeFilter" class="form-select">
+              <option value="">All Grades</option>
+              <option value="A+">A+ (Distinction)</option>
+              <option value="A">A</option>
+              <option value="B+">B+</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="F">F (Fail)</option>
+            </select>
+          </div>
+          <button id="reprocessResultsBtn" class="btn btn-primary"><i class="fas fa-calculator"></i> Recompute Merit Ranks</button>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Roll No</th>
+                  <th>Student</th>
+                  <th>Total Marks</th>
+                  <th>Percentage</th>
+                  <th>Grade</th>
+                  <th>Result</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. STUDENT MARKSHEET -->
+      <section id="marksheet" class="content-section">
+        <div class="section-toolbar">
+          <div class="toolbar-filters">
+            <select id="marksheetStudentSelect" name="marksheetStudent" class="form-select"></select>
+          </div>
+          <button id="printMarksheetBtn" class="btn btn-primary"><i class="fas fa-print"></i> Print / Save Marksheet</button>
+        </div>
+        <div id="marksheetPreview" class="card marksheet-card"></div>
+      </section>
+
+      <!-- 9. REPORTS -->
+      <section id="reports" class="content-section">
+        <div class="section-toolbar">
+          <div class="toolbar-filters">
+            <select id="reportTypeSelect" name="reportType" class="form-select">
+              <option value="results">Consolidated Result &amp; Merit Report</option>
+              <option value="schedules">Examination Schedule Report</option>
+              <option value="subjects">Subject Catalog Report</option>
+              <option value="answersheets">Answer Sheet Evaluation Report</option>
+            </select>
+          </div>
+          <div class="toolbar-actions">
+            <button id="exportJsonBtn" class="btn btn-outline btn-sm"><i class="fas fa-download"></i> Backup JSON</button>
+            <label for="importJsonInput" class="btn btn-outline btn-sm" style="cursor:pointer;">
+              <i class="fas fa-upload"></i> Restore
+              <input type="file" id="importJsonInput" name="importJson" accept="application/json" class="sr-only" />
+            </label>
+            <button id="exportCsvBtn" class="btn btn-outline btn-sm"><i class="fas fa-file-csv"></i> CSV</button>
+            <button id="exportPdfBtn" class="btn btn-primary btn-sm"><i class="fas fa-file-pdf"></i> Print / PDF</button>
+          </div>
+        </div>
+
+        <div class="card" id="printableReportCard">
+          <div class="card-header">
+            <div>
+              <h3 id="reportTitle">Consolidated Result &amp; Merit Report</h3>
+              <p class="card-sub" id="reportMeta">Generated by ExamPro</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table" id="reportTable">
+              <thead id="reportTableHead"></thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CRUD Modal -->
+  <div id="crudModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal Title</h3>
+        <button class="icon-btn close-modal" data-close="crudModal" aria-label="Close modal"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="modalForm" class="modal-body"></form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button class="icon-btn close-modal" data-close="confirmModal" aria-label="Close modal"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" class="confirm-msg"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="confirmCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Account</h3>
+        <button class="icon-btn close-modal" data-close="authModal" aria-label="Close modal"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="activeSessionBanner" class="session-banner">
+          <div>
+            <strong id="sessionBannerName">Controller of Exams</strong>
+            <span id="sessionBannerEmail">controller@exampro.edu</span>
+          </div>
+          <button type="button" id="logoutBtn" class="btn btn-sm btn-outline"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Login</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <div class="form-group">
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" name="loginEmail" class="form-input" value="controller@exampro.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" name="loginPassword" class="form-input" value="exam123" required />
+          </div>
+          <p class="form-hint">Demo: <code>controller@exampro.edu</code> / <code>exam123</code></p>
+          <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden">
+          <div class="form-group">
+            <label for="regName">Full Name</label>
+            <input type="text" id="regName" name="regName" class="form-input" placeholder="Dr. Kavita Rao" required />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" name="regEmail" class="form-input" placeholder="kavita@exampro.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="regRole">Role</label>
+            <select id="regRole" name="regRole" class="form-select">
+              <option value="Controller">Controller of Exams</option>
+              <option value="Evaluator">Evaluator</option>
+              <option value="Student">Student</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" name="regPassword" class="form-input" minlength="4" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
